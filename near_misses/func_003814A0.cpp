@@ -1,5 +1,5 @@
 /* compiler: ee-gcc2.96-nsa-nogcse */
-/* NOT MATCHING: 15 of 458 instructions differ. Not part of the build. */
+/* NOT MATCHING: 13 of 458 instructions differ. Not part of the build. */
 /* Residue: register allocation and scheduling differences only; see knowledge/attempts.jsonl for 003814a0. */
 #include "types.h"
 
@@ -82,12 +82,12 @@ extern "C" s32 func_003814A0(char *self, void *a1, void *a2, Holder *h) {
         F(0x22C) = zero;
         F(0x230) = zero;
         void *p20C = P(0x20C);
-        void *p21C = P(0x21C);
         func_0036F710(ease, k, F(0x1D4), one, 0.01f);
         I(0x184) = func_0036EC60(I(0x184));
         f32 fov = F(0x200);
         s32 seed = I(0x180);
         func_00384928(p20C, seed, one, k);
+        void *p21C = P(0x21C);
         func_00384928(p21C, seed, one, k);
         f32 t = (f32)I(0x184) / F(0x188);
         if (t <= zero) t = zero;
