@@ -1,7 +1,8 @@
 /* compiler: ee-gcc2.96-as2004 */
-/* NOT MATCHING: 5 of 116 instructions differ. Not part of the build. */
-/* Residue: the `used` load lands in v1 instead of a0 (2 rows), and three branches before `jal func_00528770`
- * come out as beql/bgezl where retail has plain beqz/bgez (reorg's delay-slot choice; prototypes, C++ and -g did not move it). */
+/* NOT MATCHING: 2 of 116 instructions differ (0 op-rows). Not part of the build. */
+/* Network session lookup. C++ with func_00528770 declared throw(): without it, reorg treats a register as live at
+ * the call's branch targets and emits beql/bgezl where retail has plain beqz/bgez (same lever as Pitmen::update).
+ * Left: the s->used load lands in v1; retail has a0. Reading it at other points, with or without a local, did not move it. */
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -17,18 +18,18 @@ typedef struct Obj {
     u16 expected;
 } Obj;
 
-extern u16 func_00528770(u8 *);
-extern Obj *func_0052DD60(Queue *);
+extern "C" u16 func_00528770(u8 *) throw();
+extern "C" Obj *func_0052DD60(Queue *);
 
-int func_0052CCD0(Obj *s, u8 *p, int *found) {
+extern "C" int func_0052CCD0(Obj *s, u8 *p, int *found) {
     struct { Word a, b; } w;
     u16 seq, e;
+    int used;
 
     *found = 0;
     if (s == 0) return 2;
     w.a.b[0] = p[0]; w.a.b[1] = p[1];
-    {
-    int used = s->used;
+    used = s->used;
     w.a.h &= 0xf800;
     if (used) {
         if (w.a.h & 0x4000) {
@@ -62,7 +63,6 @@ int func_0052CCD0(Obj *s, u8 *p, int *found) {
                 }
             }
         }
-    }
     }
     return 0;
 }

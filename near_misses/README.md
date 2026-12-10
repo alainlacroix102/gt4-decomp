@@ -63,4 +63,4 @@ This is a snapshot from 2026-12-05.
 | [004A8CB8](func_004A8CB8.cpp) | 10 | 176 | ee-gcc2.96-nsa-nogcse |
 | [003CEB90](func_003CEB90.cpp) | 11 | 380 | ee-gcc2.96-no-strict-aliasing |
 | [003814A0](func_003814A0.cpp) | 13 | 458 | ee-gcc2.96-nsa-nogcse |
-| [0052CCD0](func_0052CCD0.c) | 5 | 116 | ee-gcc2.96-as2004 |
+| [0052CCD0](func_0052CCD0.cpp) | 2 | 116 | ee-gcc2.96-as2004 |
