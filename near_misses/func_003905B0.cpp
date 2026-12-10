@@ -17,18 +17,24 @@ extern "C" void func_004A7454(void);
 extern "C" void func_004596A8(Obj *o, f32 t);
 extern "C" void func_0049AA80(f32, f32, f32, f32, f32, f32);
 
+static inline void store_row29(Vec3 *v) {
+    u64 lo;
+    u32 hi;
+    __asm__ volatile("qmfc2.ni %0, $vf29" : "=r"(lo));
+    __asm__("pcpyud %0, %1, %1" : "=r"(hi) : "r"(lo));
+    __asm__ volatile("usd %1, %0" : "=m"(*(u64 *)&v->x) : "r"(lo));
+    __asm__ volatile("usw %1, %0" : "=m"(*(u32 *)&v->z) : "r"(hi));
+}
+
 extern "C" void func_003905B0(RaceCarModel *self, f32 t) {
     Obj *obj;
     VEntry *e;
     Vec3 n;
-        u64 lo; u32 hi;
     func_004A53F8();
     func_004A7454();
     func_004596A8(self->obj, t);
     __asm__ volatile("vnop");
-    __asm__("qmfc2.ni %0, $vf29" : "=r"(lo));
-    __asm__("pcpyud %0, %1, %1" : "=r"(hi) : "r"(lo));
-    __asm__("usd %1, %0" : "=m"(*(u64 *)&n.x) : "r"(lo)); __asm__("usw %1, %0" : "=m"(*(u32 *)&n.z) : "r"(hi));
+    store_row29(&n);
     func_004A5400();
 
     obj = self->obj;
