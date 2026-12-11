@@ -1,20 +1,23 @@
 /* compiler: ee-gcc2.96-no-strict-aliasing */
-/* NOT MATCHING: 14 of 665 instructions differ. Not part of the build.
+/* NOT MATCHING: 9 of 665 instructions differ. Not part of the build.
  *
- * Builds a scratchpad GS packet: the 0x150-byte register header (inlined as in the matched sibling
- * func_004A9ED8), then texture/sprite batches through func_004A8FB0..func_004A91B8 in two loops of
- * eight, then the DMA tag, VIF words and the parameter block at start + 0x10, and sets
- * 0x3007DF07DF in the scratchpad flags. The tail statement order was found by a greedy
- * adjacent-swap search (81 -> 14).
- * Left: the header's end pointer (`addiu a2,t4,0x150`) is scheduled before the last register
- * pair's two `sd` instead of after them (5 rows), and in the tail the 0xFFF mask and the
- * `end[2] = 0` store come one slot later, with the scissor reload in a0 instead of v0 (9 rows).
+ * Builds a scratchpad GS packet: the 0x150-byte register header (as in the matched sibling
+ * func_004A9ED8, but the last quad is written with the end pointer taken inside its do/while, which
+ * lets sched2 put `addiu a2,t4,0x150` after the last two `sd` as retail does), then texture/sprite
+ * batches through func_004A8FB0..func_004A91B8 in two loops of eight, then the DMA tag, VIF words
+ * and the parameter block at start + 0x10, and sets 0x3007DF07DF in the scratchpad flags. The tail
+ * statement order was found by a greedy adjacent-swap search.
+ * Left (9 rows, one window in the tail): retail loads the 0xFFF mask and stores `end[2] = 0` before
+ * computing end + 4 and storing spr->cur, so its first scissor reload lands in v0; here end + 4 and
+ * the spr->cur store come first and the reload goes to a0.
  */
 #include "spr.h"
 typedef unsigned int u32;
 typedef unsigned long u64;
 struct Quad { u32 w0; u32 w4; u64 reg; };
 #define SET64(dst, val, addr) do { Quad *q = (dst); u64 data = (val); u64 reg = (addr); *(u64 *)q = data; q->reg = reg; } while (0)
+/* the last quad: also yields the address just past it */
+#define SET64_END(dst, val, addr, end) do { Quad *q = (dst); (end) = (char *)(q + 1); u64 data = (val); u64 reg = (addr); *(u64 *)q = data; q->reg = reg; } while (0)
 typedef unsigned int u128 __attribute__((mode(TI)));
 
 struct Packet {
@@ -73,9 +76,8 @@ static inline void hdr(u32 fbp, int unused, u64 scissor2)
     SET64((Quad *)(p + 68), 0, 0x49);
     SET64((Quad *)(p + 72), 0, 0x4A);
     SET64((Quad *)(p + 76), 0, 0x4B);
-    Quad *last = (Quad *)(p + 80);
-    char *end = (char *)(last + 1);
-    SET64(last, 0x80000000ULL, 1);
+    char *end;
+    SET64_END((Quad *)(p + 80), 0x80000000ULL, 1, end);
     s->cur = end;
 }
 extern "C" void func_004A9470(u32 fbp, u32 a, u32 b, u32 c, u32 buf, u32 p0, u32 p1, u64 scissor, int mode)
