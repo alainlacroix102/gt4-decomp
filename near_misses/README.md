@@ -54,7 +54,7 @@ This is a snapshot from 2026-12-05.
 | [0010D080](func_0010D080.cpp) | 9 | 152 | ee-gcc2.96-no-strict-aliasing |
 | [00119F28](func_00119F28.cpp) | 7 | 144 | ee-gcc2.96-no-strict-aliasing |
 | [00471550](func_00471550.c) | 3 | 122 | ee-gcc2.96-nsa-nogcse |
-| [00336068](func_00336068.cpp) | 8 | 98 | ee-gcc2.96-no-strict-aliasing |
+| [00336068](func_00336068.cpp) | 2 | 98 | ee-gcc2.96-no-strict-aliasing |
 | [00332550](func_00332550.cpp) | 4 | 101 | ee-gcc2.96-no-strict-aliasing |
 | [00217058](func_00217058.cpp) | 2 | 471 | ee-gcc2.96-no-strict-aliasing |
 | [003CE4A0](func_003CE4A0.cpp) | 11 | 292 | ee-gcc2.96-nsa-nogcse |
