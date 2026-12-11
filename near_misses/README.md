@@ -64,3 +64,4 @@ This is a snapshot from 2026-12-05.
 | [003814A0](func_003814A0.cpp) | 13 | 458 | ee-gcc2.96-nsa-nogcse |
 | [004A6290](func_004A6290.cpp) | 12 | 130 | ee-gcc2.96-no-strict-aliasing |
 | [005B2808](func_005B2808.c) | 2 | 40 | ee-gcc2.9-991111 |
+| [00590978](func_00590978.c) | 9 | 58 | ee-gcc2.9-991111 |
