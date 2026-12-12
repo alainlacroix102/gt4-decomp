@@ -1,11 +1,10 @@
 /* compiler: ee-gcc2.96-no-strict-aliasing */
-/* NOT MATCHING: 12 of 606 instructions differ. Not part of the build.
+/* NOT MATCHING: 11 of 606 instructions differ. Not part of the build.
  *
- * Left: (1) in the drive block retail computes `addiu $s0,$sp,0x18` (&state in its own pseudo);
- * every way of writing &state there is folded by gcse PRE into the function-wide pseudo, so this
- * draft reads the handle back from the context (`ctx.state`, which the constructor sets to &state),
- * giving `lw $s0,0x5C($sp)`. (2) An 11-row s7/fp swap: is4 (5 refs, live 161) ranks just below the
- * shared constant 1 (3 refs, live 48) in global-alloc priority, 621 vs 625; retail needs them tied.
+ * Left: one s7/fp swap (11 rows). Retail ties is4 (5 refs, live 160) with the shared constant 1
+ * (3 refs, REG_EQUIV, live 48) in global-alloc priority, 625 each, and the lower regno (is4) wins.
+ * Here the constant's range is 46, so it ranks first (652). The drive block's `addiu $s0,$sp,0x18`
+ * now matches: `stp(&hd)` binds &hd to a const reference, which keeps the base out of cse1/gcse.
  */
 /*
  * func_00403260 (race unit 0x3F7150, inferred): per-frame update of the driver animation. Binds the
@@ -121,6 +120,10 @@ f32 *func_003862B8(s32 *);
 f32 *func_003862C8(s32 *);
 }
 
+struct Hd {
+    s32 pose, prev, state, frame;
+};
+static inline s32 *stp(Hd *const &h) { return &h->state; }
 /* the driver's linear congruential random generator */
 struct Random {
     u32 seed;
@@ -137,15 +140,15 @@ extern "C" void func_00403260(Driver *self, char *car)
     s32 drive, arms, body, hit, special, hit2, is3, is4, is5, any;
     if (!func_0044F4C0()) return;
     params = self->params;
-    s32 pose, prev, state, frame;
-    func_00385470(&pose, params);
+    Hd hd;
+    func_00385470(&hd.pose, params);
     last = self->prev;
-    func_00385470(&prev, last);
-    func_00385EC8(&state, self);
-    func_00386148(&frame, self->frame);
+    func_00385470(&hd.prev, last);
+    func_00385EC8(&hd.state, self);
+    func_00386148(&hd.frame, self->frame);
     Shifter shift((s32)(car + 0x1080));
     Local local(car, self->index);
-    Context ctx(car, &pose, &prev, &frame, &state, &shift, &local, self->index != 0);
+    Context ctx(car, &hd.pose, &hd.prev, &hd.frame, &hd.state, &shift, &local, self->index != 0);
     if (!self->ready) {
         bool ok = func_0038DC18(&local);
         if (!ok) return;
@@ -183,15 +186,14 @@ extern "C" void func_00403260(Driver *self, char *car)
     if (info->data->type == 1 || is4 || is5) hands = 0;
     f32 dt = ctx.dt;
     func_00407208(last, params);
-    Random rnd = *func_00385FA0(&state);
-    s32 busy = *func_00385FB0(&state);
-    s32 *pp = &pose;
+    Random rnd = *func_00385FA0(&hd.state);
+    s32 busy = *func_00385FB0(&hd.state);
     if (busy == 1) {
-        *func_003861F8(&frame) = 0.0f;
-        *func_00386338(&frame) = ctx.b0.y;
+        *func_003861F8(&hd.frame) = 0.0f;
+        *func_00386338(&hd.frame) = ctx.b0.y;
     }
     f32 lean = func_00403F90(&ctx, hands);
-    f32 steer = *func_00385BA8(pp);
+    f32 steer = *func_00385BA8(&hd.pose);
     s32 mode;
     if (kind == 1) mode = 2;
     else if (is3 || is4) mode = 1;
@@ -223,12 +225,12 @@ extern "C" void func_00403260(Driver *self, char *car)
         func_004060A8(&ctx, &rnd.seed);
     }
     if (drive) {
-        f32 sway = *func_00386468(&frame, 0) * dt;
-        s32 *g = &state;
+        f32 sway = *func_00386468(&hd.frame, 0) * dt;
+        s32 *g = &hd.state;
         s32 v = func_00385EE0(*g);
-        s32 *h = ctx.state;
-        func_003860B0(h, 0, v);
-        func_003860B0(&state, 1, func_00385EE8(*h));
+        s32 *st = stp(&hd);
+        func_003860B0(st, 0, v);
+        func_003860B0(&hd.state, 1, func_00385EE8(*st));
         if (is3) func_00410B70(&ctx, hands, steer, sway, lean);
         else if (is4) func_00410880(&ctx, hands, steer, sway, lean);
         else if (is5) func_00410630(&ctx, steer, sway, lean);
@@ -238,30 +240,30 @@ extern "C" void func_00403260(Driver *self, char *car)
     if (any) func_004065B8(&ctx);
     else if (drive && func_0038E738(&local) != 1) func_00406388(&ctx);
     else {
-        *func_00385BB8(&pose) = 0x1.999998p-4f;
-        *func_00385BC8(&pose) = 0x1.999998p-4f;
+        *func_00385BB8(&hd.pose) = 0x1.999998p-4f;
+        *func_00385BC8(&hd.pose) = 0x1.999998p-4f;
     }
     if (body) func_00406C30(&ctx);
     if (drive) func_004053A8(&ctx);
-    if (*func_00386398(&frame) > 0.0f) *func_00386398(&frame) -= dt * 0.25f;
-    if (absf(steer) > 0x1.41b2f4p-2f) *func_00386398(&frame) = 1.0f;
+    if (*func_00386398(&hd.frame) > 0.0f) *func_00386398(&hd.frame) -= dt * 0.25f;
+    if (absf(steer) > 0x1.41b2f4p-2f) *func_00386398(&hd.frame) = 1.0f;
     if (drive && !hit) {
         if (is5) func_00411570(&ctx);
         else func_004113B8(&ctx);
     }
     if (any) func_00406650(&ctx);
     if (absf(ctx.avg) > 0x1.41b2f4p-2f) rnd.next();
-    if (ctx.isLeft() && *func_00385B28(&pose) > 0.5f) rnd.next();
-    if (!ctx.isLeft() && *func_00385B38(&pose) > 0.5f) rnd.next();
-    *func_00385FA0(&state) = rnd.next();
-    if (*func_00385FB0(&state) == 1) *func_00385FB0(&state) = 0;
-    *func_00386308(&frame) = ctx.d0.x;
-    *func_00386318(&frame) = ctx.d0.y;
-    *func_00386328(&frame) = ctx.d0.z;
-    *func_003862D8(&frame) = ctx.c0.x;
-    *func_003862E8(&frame) = ctx.c0.y;
-    *func_003862F8(&frame) = ctx.c0.z;
-    *func_003862A8(&frame) = ctx.b0.x;
-    *func_003862B8(&frame) = ctx.b0.y;
-    *func_003862C8(&frame) = ctx.b0.z;
+    if (ctx.isLeft() && *func_00385B28(&hd.pose) > 0.5f) rnd.next();
+    if (!ctx.isLeft() && *func_00385B38(&hd.pose) > 0.5f) rnd.next();
+    *func_00385FA0(&hd.state) = rnd.next();
+    if (*func_00385FB0(&hd.state) == 1) *func_00385FB0(&hd.state) = 0;
+    *func_00386308(&hd.frame) = ctx.d0.x;
+    *func_00386318(&hd.frame) = ctx.d0.y;
+    *func_00386328(&hd.frame) = ctx.d0.z;
+    *func_003862D8(&hd.frame) = ctx.c0.x;
+    *func_003862E8(&hd.frame) = ctx.c0.y;
+    *func_003862F8(&hd.frame) = ctx.c0.z;
+    *func_003862A8(&hd.frame) = ctx.b0.x;
+    *func_003862B8(&hd.frame) = ctx.b0.y;
+    *func_003862C8(&hd.frame) = ctx.b0.z;
 }
