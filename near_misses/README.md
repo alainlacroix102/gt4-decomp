@@ -68,3 +68,4 @@ This is a snapshot from 2026-12-05.
 | [0050E940](func_0050E940.c) | 10 | 36 | ee-gcc2.96-no-strict-aliasing |
 | [00531F40](func_00531F40.c) | 13 | 80 | ee-gcc2.96-as2004g |
 | [003834A0](func_003834A0.cpp) | 10 | 200 | ee-gcc2.96-no-strict-aliasing |
+| [00403260](func_00403260.cpp) | 12 | 606 | ee-gcc2.96-no-strict-aliasing |
