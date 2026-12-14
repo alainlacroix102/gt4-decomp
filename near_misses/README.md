@@ -81,3 +81,6 @@ This is a snapshot from 2026-12-05.
 | [005B36A8](func_005B36A8.c) | 3 | 176 | ee-gcc2.9-991111 |
 | [0040D800](func_0040D800.cpp) | 10 | 146 | ee-gcc2.96-no-strict-aliasing |
 | [0053D7F8](func_0053D7F8.c) | 14 | 142 | ee-gcc2.96-as2004g |
+| [0039A2F0](func_0039A2F0.cpp) | 37 | 97 | default |
+| [004B4CC0](func_004B4CC0.cpp) | 20 | 100 | default |
+| [00532EA0](func_00532EA0.cpp) | 49 | 85 | default |
