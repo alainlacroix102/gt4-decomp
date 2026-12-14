@@ -86,3 +86,4 @@ This is a snapshot from 2026-12-05.
 | [00532EA0](func_00532EA0.cpp) | 49 | 85 | default |
 | [00548E20](func_00548E20.cpp) | 4 | 97 | ee-gcc2.96-no-strict-aliasing |
 | [00470DF0](func_00470DF0.cpp) | 8 | 224 | default |
+| [004719F8](func_004719F8.cpp) | 61 | 304 | ee-gcc2.96-no-strict-aliasing |
